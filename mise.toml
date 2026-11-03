@@ -10,7 +10,6 @@ aqua.registries = ["https://github.com/KnickKnackLabs/bats-core"]
 shiv = "https://github.com/KnickKnackLabs/vfox-shiv"
 
 [tools]
-usage = "latest"
 uv = "latest"
 ruff = "0.15.18"
 "aqua:KnickKnackLabs/bats-core" = "1.14.0-kkl.3"
