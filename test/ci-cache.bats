@@ -5,6 +5,9 @@ load helpers
 setup() {
   CACHE_TMP="$BATS_TEST_TMPDIR/cache-test"
   mkdir -p "$CACHE_TMP/bin"
+  git init -q --initial-branch=main "$CACHE_TMP/repo"
+  export GIT_DIR="$CACHE_TMP/repo/.git"
+  export GIT_WORK_TREE="$CACHE_TMP/repo"
   export GH_CACHE_STATE="$CACHE_TMP/deleted"
   export GH_CACHE_LOG="$CACHE_TMP/calls.jsonl"
   export GH_CACHE_GET_COUNT="$CACHE_TMP/get-count"
