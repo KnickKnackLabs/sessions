@@ -80,18 +80,24 @@ assert row["pid"] > 0, row
     skip "Linux /proc-only regression"
   fi
 
-  local session_file sleep_bin spaced_sleep pid token
+  local session_file worker pid token attempt
   session_file=$(session_file_for "$SESSION_1")
-  sleep_bin=$(command -v sleep)
-  spaced_sleep="$BATS_TEST_TMPDIR/sleep space"
-  ln -s "$sleep_bin" "$spaced_sleep"
-  "$spaced_sleep" 5 &
+  worker="$BATS_TEST_TMPDIR/test worker"
+  ln -s "$(command -v python3)" "$worker"
+  "$worker" -c 'import time; time.sleep(5)' &
   pid=$!
+
+  # Wait for exec so we don't inspect the shell that launched the worker.
+  for attempt in {1..50}; do
+    [[ $(<"/proc/$pid/comm") == "test worker" ]] && break
+    sleep 0.02
+  done
+  [[ $(<"/proc/$pid/comm") == "test worker" ]]
   token=$(process_start_token_for_pid "$pid")
   [[ "$token" =~ ^linux:[1-9][0-9]*$ ]]
 
   cat >> "$session_file" <<JSONL
-{"type":"process_start","id":"p-spaced","parentId":"u4","timestamp":"2026-03-14T10:31:00.000Z","pid":$pid,"pid_start_time":"$token","cwd":"$BATS_TEST_TMPDIR","command":"sleep space","harness":"pi","model":"openai-codex/gpt-5.5","headless":false}
+{"type":"process_start","id":"p-spaced","parentId":"u4","timestamp":"2026-03-14T10:31:00.000Z","pid":$pid,"pid_start_time":"$token","cwd":"$BATS_TEST_TMPDIR","command":"test worker","harness":"pi","model":"openai-codex/gpt-5.5","headless":false}
 JSONL
 
   run sessions ps --json
